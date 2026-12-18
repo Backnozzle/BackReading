@@ -1,0 +1,31 @@
+name: Feature or task
+description: Track a small unit of project work
+title: "[mvp] "
+labels: [mvp]
+body:
+    - type: textarea
+      id: outcome
+      attributes:
+          label: Outcome
+          description: Describe the observable result.
+          placeholder: The reader can ...
+      validations:
+          required: true
+    - type: textarea
+      id: acceptance
+      attributes:
+          label: Acceptance criteria
+          description: List the conditions required to close this issue.
+      validations:
+          required: true
+    - type: dropdown
+      id: area
+      attributes:
+          label: Area
+          options:
+              - etapa-0-spike
+              - mvp
+              - v2
+              - bug
+      validations:
+          required: true
