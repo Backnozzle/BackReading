@@ -41,15 +41,56 @@ const plainText = (value: unknown): string | null => {
     return null;
 };
 
+const lineHeightOf = (el: Element | null): number => {
+    if (!el) return 0;
+    const style = el.ownerDocument.defaultView?.getComputedStyle(el);
+    if (!style) return 0;
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    if (Number.isFinite(lineHeight)) return lineHeight;
+    // line-height: "normal" → aproximación razonable del navegador
+    return Number.parseFloat(style.fontSize) * 1.2;
+};
+
+// Altura de línea máxima de los nodos de texto que toca el rango
+const maxLineHeightInRange = (range: Range): number => {
+    const root = range.commonAncestorContainer;
+    const doc = root.ownerDocument ?? (root as Document);
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let max = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (range.intersectsNode(node)) {
+            max = Math.max(max, lineHeightOf(node.parentElement));
+        }
+    }
+    // Si el rango está dentro de un solo nodo de texto, walker no lo recorre
+    if (max === 0) {
+        max = lineHeightOf(range.startContainer.parentElement ?? (range.startContainer as Element));
+    }
+    return max;
+};
+
+const drawExpandedHighlight =
+    (range: Range): typeof Overlayer.highlight =>
+    (rects, options) => {
+        const target = maxLineHeightInRange(range);
+        const expandedRects = rects.map(rect => {
+            const height = Math.max(rect.height, target);
+            const top = rect.top + rect.height / 2 - height / 2;
+            return new DOMRect(rect.left, top, rect.width, height);
+        });
+        return Overlayer.highlight(expandedRects, options);
+    };
+
 export async function openEpub(view: FoliateReaderElement, file: File, callbacks: EpubCallbacks): Promise<() => void> {
     const onDraw = (event: Event) => {
         const detail = (
             event as CustomEvent<{
                 draw: (renderer: typeof Overlayer.highlight, options: { color: string }) => void;
                 annotation: { color?: string };
+                range: Range;
             }>
         ).detail;
-        detail.draw(Overlayer.highlight, {
+        detail.draw(drawExpandedHighlight(detail.range), {
             color: detail.annotation.color === "yellow" ? "#f2d879" : (detail.annotation.color ?? "#f2d879"),
         });
     };
@@ -123,7 +164,7 @@ export async function openEpub(view: FoliateReaderElement, file: File, callbacks
         listeningDocuments.add(doc);
         restoreResponsiveImages(doc, index);
         const imageStyles = doc.createElement("style");
-        imageStyles.textContent = "img, svg { max-width: 100%; height: auto; }";
+        imageStyles.textContent = "img { max-width: 100%; height: auto; }";
         doc.head.append(imageStyles);
         doc.addEventListener("keydown", navigateByKey);
         let dragStart: number | null = null;

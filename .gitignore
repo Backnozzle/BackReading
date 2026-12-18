@@ -14,7 +14,7 @@ dist-ssr
 
 # Editor directories and files
 .vscode/*
-.github
+/.github/
 !.vscode/extensions.json
 .idea
 .DS_Store
@@ -23,4 +23,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-docs
+/docs/
