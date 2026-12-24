@@ -26,8 +26,8 @@ pub fn prepare_book(
         .and_then(|value| value.to_str())
         .map(str::to_ascii_lowercase)
         .ok_or_else(|| "El archivo seleccionado no tiene una extensión compatible".to_string())?;
-    if !["epub", "md", "txt"].contains(&extension.as_str()) {
-        return Err("Los formatos compatibles son EPUB, Markdown y texto plano".to_string());
+    if !["epub", "md", "txt", "pdf"].contains(&extension.as_str()) {
+        return Err("Los formatos compatibles son EPUB, Markdown, texto plano y PDF".to_string());
     }
 
     let title = source

@@ -8,7 +8,7 @@ CREATE TABLE books (
     storage_mode TEXT NOT NULL DEFAULT 'copied' CHECK (storage_mode IN ('copied', 'linked')),
     is_missing INTEGER NOT NULL DEFAULT 0 CHECK (is_missing IN (0, 1)),
     cover_path TEXT,
-    format TEXT NOT NULL CHECK (format IN ('epub', 'md', 'txt')),
+format TEXT NOT NULL CHECK (format IN ('epub', 'md', 'txt', 'pdf')),
     locator_type TEXT NOT NULL DEFAULT 'cfi_point',
     locator_version INTEGER NOT NULL DEFAULT 1,
     current_locator TEXT,
